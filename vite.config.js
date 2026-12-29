@@ -14,7 +14,8 @@ export default defineConfig({
   },
   test: {
     include: [
-      'Test/*/*.ts'
+      'Test/*/*.ts',
+      'Test/*/*.tsx'
     ]
   }
 })
