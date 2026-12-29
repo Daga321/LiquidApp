@@ -65,34 +65,70 @@ export class GeneralDataValidation extends ValidationBase {
   validateDateLogic(data: IDateValidationData): boolean {
     let isValid = true;
     const today = new Date().toISOString().split('T')[0];
+    const dateFields: Array<[keyof IDateValidationData, string]> = [
+      ['periodStart', data.periodStart],
+      ['periodEnd', data.periodEnd],
+      ['dueDate', data.dueDate]
+    ];
+
+    for (const [field, dateValue] of dateFields) {
+      if (dateValue && !this.isValidCalendarDate(dateValue)) {
+        this.addError(field, 'Ingrese una fecha válida con formato AAAA-MM-DD');
+        isValid = false;
+      }
+    }
+
+    const isPeriodStartValid = !data.periodStart || this.isValidCalendarDate(data.periodStart);
+    const isPeriodEndValid = !data.periodEnd || this.isValidCalendarDate(data.periodEnd);
+    const isDueDateValid = !data.dueDate || this.isValidCalendarDate(data.dueDate);
 
     // Start date cannot be in the future
-    if (data.periodStart) {
+    if (data.periodStart && isPeriodStartValid) {
       if (!this.validateDateNotFuture(data.periodStart, 'periodStart', 'La fecha no puede ser en el futuro')) {
         isValid = false;
       }
     }
 
     // End date must be after start and before today
-    if (data.periodEnd) {
-      const tomorrowDate = new Date();
-      tomorrowDate.setDate(tomorrowDate.getDate() + 1);
-      const tomorrow = tomorrowDate.toISOString().split('T')[0];
-      if (data.periodStart && !this.validateDateAfter(data.periodEnd, data.periodStart, 'periodEnd', 'Debe ser posterior al inicio del período')) {
+    if (data.periodEnd && isPeriodEndValid) {
+      this.addError('periodEnd', '');
+      if (data.periodStart && isPeriodStartValid && !this.validateDateAfter(data.periodEnd, data.periodStart, 'periodEnd', 'Debe ser posterior al inicio del período')) {
         isValid = false;
-      } else if (!this.validateDateBefore(data.periodEnd, tomorrow, 'periodEnd', 'No puede ser posterior a hoy')) {
+      }
+      if (data.periodEnd > today) {
+        this.addError('periodEnd', 'No puede ser posterior a hoy');
         isValid = false;
       }
     }
 
     // Due date must be after period end
-    if (data.dueDate && data.periodEnd) {
+    if (data.dueDate && isDueDateValid && data.periodEnd && isPeriodEndValid) {
       if (!this.validateDateAfter(data.dueDate, data.periodEnd, 'dueDate', 'Debe ser posterior al fin del período')) {
         isValid = false;
       }
     }
 
     return isValid;
+  }
+
+  private isValidCalendarDate(dateValue: string): boolean {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateValue);
+    if (!match) {
+      return false;
+    }
+
+    const year = Number(match[1]);
+    const month = Number(match[2]);
+    const day = Number(match[3]);
+
+    if (year < 1 || month < 1 || month > 12 || day < 1) {
+      return false;
+    }
+
+    const isLeapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+    const daysInMonth = [31, isLeapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+    return day <= daysInMonth[month - 1];
   }
 
   /**

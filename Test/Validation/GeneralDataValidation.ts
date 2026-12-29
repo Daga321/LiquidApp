@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { GeneralDataValidation } from '../../src/Validation/GeneralDataValidation';
 import {
   IGeneralDataValidation,
@@ -326,6 +326,50 @@ describe('Function validateDateLogic', () => {
     expect(result).toBe(true);
   });
 
+  it.each([
+    ['periodStart', '2024-02-30'],
+    ['periodEnd', '2023-02-29'],
+    ['dueDate', '2024-13-01']
+  ] as const)('should reject invalid calendar date for %s', (field, dateValue) => {
+    const data = {
+      ...validDateData,
+      [field]: dateValue
+    };
+
+    const result = validation.validateDateLogic(data);
+
+    expect(result).toBe(false);
+    expect(typeof validation.getErrors()[field]).toBe('string');
+  });
+
+  it.each(['2024-00-10', '2024-01-00', '2024/01/01', '24-01-01'])(
+    'should reject invalid date format or range: %s',
+    (periodStart) => {
+      const data = {
+        ...validDateData,
+        periodStart
+      };
+
+      const result = validation.validateDateLogic(data);
+
+      expect(result).toBe(false);
+      expect(typeof validation.getErrors().periodStart).toBe('string');
+    }
+  );
+
+  it('should accept February 29 in a leap year', () => {
+    const data = {
+      periodStart: '2024-02-28',
+      periodEnd: '2024-02-29',
+      dueDate: '2024-03-01'
+    };
+
+    const result = validation.validateDateLogic(data);
+
+    expect(result).toBe(true);
+    expect(validation.hasErrors()).toBe(false);
+  });
+
   it('should handle multiple date validation errors', () => {
     const futureDate = '2030-12-31';
     const data = {
@@ -342,16 +386,23 @@ describe('Function validateDateLogic', () => {
   });
 
   it('should accept today as periodEnd', () => {
-    const today = new Date().toISOString().split('T')[0];
-    const data = {
-      ...validDateData,
-      periodEnd: today
-    };
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2024-02-29T12:00:00.000Z'));
 
-    const result = validation.validateDateLogic(data);
+    try {
+      const data = {
+        periodStart: '2024-02-28',
+        periodEnd: '2024-02-29',
+        dueDate: '2024-03-01'
+      };
 
-    expect(result).toBe(true);
-    expect(validation.getErrors().periodEnd).toBeUndefined();
+      const result = validation.validateDateLogic(data);
+
+      expect(result).toBe(true);
+      expect(validation.getErrors().periodEnd).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 
