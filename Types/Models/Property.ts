@@ -1,5 +1,5 @@
-import { ILiquidationMethod } from './Enums/LiquidationMethodEnum';
-import { IAdjustment } from './Adjustment';
+import { ILiquidationMethod } from "./Enums/LiquidationMethodEnum";
+import { IAdjustment } from "./Adjustment";
 
 /**
  * Interface representing a property with billing method and monetary adjustments

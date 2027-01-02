@@ -1,6 +1,9 @@
-import { ValidationBase } from './ValidationBase';
-import { IValidationResult } from '../../Types/Validation/ValidationBase';
-import { IPropertyFormData, IPropertyValidation } from '../../Types/Validation/PropertiesValidation';
+import { ValidationBase } from "./ValidationBase";
+import { IValidationResult } from "../../Types/Validation/ValidationBase";
+import {
+  IPropertyFormData,
+  IPropertyValidation,
+} from "../../Types/Validation/PropertiesValidation";
 
 /**
  * Specific validation for properties form
@@ -16,30 +19,53 @@ export class PropertiesValidation extends ValidationBase {
    * @param {Array} existingProperties - Array of existing properties to check for duplicates
    * @returns {Object} Validation result
    */
-  validateAddProperty(data: IPropertyFormData, existingProperties: IPropertyValidation[] = []): IValidationResult {
+  validateAddProperty(
+    data: IPropertyFormData,
+    existingProperties: IPropertyValidation[] = [],
+  ): IValidationResult {
     this.clearErrors();
     let isValid = true;
 
     // Validate property name
-    if (!this.validateRequired(data.propertyName, 'propertyName', 'El nombre de la propiedad es requerido')) {
+    if (
+      !this.validateRequired(
+        data.propertyName,
+        "propertyName",
+        "El nombre de la propiedad es requerido",
+      )
+    ) {
       isValid = false;
     } else {
       // Check for duplicate property names
       const isDuplicate = existingProperties.some(
-        (property: IPropertyValidation) => property.name.toLowerCase().trim() === data.propertyName.toLowerCase().trim()
+        (property: IPropertyValidation) =>
+          property.name.toLowerCase().trim() ===
+          data.propertyName.toLowerCase().trim(),
       );
 
       if (isDuplicate) {
-        this.addError('propertyName', 'Ya existe una propiedad con este nombre');
+        this.addError(
+          "propertyName",
+          "Ya existe una propiedad con este nombre",
+        );
         isValid = false;
       }
     }
 
     // Validate liquidation method
     if (!data.liquidationMethod) {
-      this.addError('liquidationMethod', 'Debe seleccionar un método de liquidación');
+      this.addError(
+        "liquidationMethod",
+        "Debe seleccionar un método de liquidación",
+      );
       isValid = false;
-    } else if (!this.validateRequired(data.liquidationMethod.Key, 'liquidationMethod', 'Debe seleccionar un método de liquidación')) {
+    } else if (
+      !this.validateRequired(
+        data.liquidationMethod.Key,
+        "liquidationMethod",
+        "Debe seleccionar un método de liquidación",
+      )
+    ) {
       isValid = false;
     }
 
@@ -53,23 +79,38 @@ export class PropertiesValidation extends ValidationBase {
    * @param {boolean} isSingleMeter - If it's single meter
    * @returns {Object} Validation result
    */
-  validatePropertiesTable(properties: IPropertyValidation[], isSingleMeter: boolean = false): IValidationResult {
+  validatePropertiesTable(
+    properties: IPropertyValidation[],
+    isSingleMeter: boolean = false,
+  ): IValidationResult {
     this.clearErrors();
     let isValid = properties.length > 0;
     let percentageTotal = 0;
 
-    const percentageProperties = properties.filter((p: IPropertyValidation) => p.method === 'PERCENTAGE');
-    const consumptionProperties = properties.filter((p: IPropertyValidation) => p.method === 'CONSUMPTION');
-    const peopleProperties = properties.filter((p: IPropertyValidation) => p.method === 'PEOPLE');
-    const nonPercentageProperties = [...consumptionProperties, ...peopleProperties];
+    const percentageProperties = properties.filter(
+      (p: IPropertyValidation) => p.method === "PERCENTAGE",
+    );
+    const consumptionProperties = properties.filter(
+      (p: IPropertyValidation) => p.method === "CONSUMPTION",
+    );
+    const peopleProperties = properties.filter(
+      (p: IPropertyValidation) => p.method === "PEOPLE",
+    );
+    const nonPercentageProperties = [
+      ...consumptionProperties,
+      ...peopleProperties,
+    ];
 
     if (!isSingleMeter) {
       // For multiple meter (consumption), validate that all values are >= 1 and integers
       properties.forEach((property: IPropertyValidation, index: number) => {
         const value = parseFloat(property.baseValue.toString());
-        
+
         if (isNaN(value) || value < 1 || !Number.isInteger(value)) {
-          this.addError(`property_${index}_value`, 'Debe ser un número entero mayor o igual a 1');
+          this.addError(
+            `property_${index}_value`,
+            "Debe ser un número entero mayor o igual a 1",
+          );
           isValid = false;
         }
       });
@@ -77,39 +118,59 @@ export class PropertiesValidation extends ValidationBase {
       // For single meter, validate by method
 
       // Validate properties with consumption method
-      consumptionProperties.forEach((property: IPropertyValidation, index: number) => {
-        const value = parseFloat(property.baseValue.toString());
-        const propertyIndex = properties.indexOf(property);
-        
-        if (isNaN(value) || value < 1 || !Number.isInteger(value)) {
-          this.addError(`property_${propertyIndex}_value`, 'Debe ser un número entero mayor a 0');
-          isValid = false;
-        }
-      });
+      consumptionProperties.forEach(
+        (property: IPropertyValidation, index: number) => {
+          const value = parseFloat(property.baseValue.toString());
+          const propertyIndex = properties.indexOf(property);
+
+          if (isNaN(value) || value < 1 || !Number.isInteger(value)) {
+            this.addError(
+              `property_${propertyIndex}_value`,
+              "Debe ser un número entero mayor a 0",
+            );
+            isValid = false;
+          }
+        },
+      );
 
       // Validate properties with people method
-      peopleProperties.forEach((property: IPropertyValidation, index: number) => {
-        const value = parseFloat(property.baseValue.toString());
-        const propertyIndex = properties.indexOf(property);
-        
-        if (isNaN(value) || value < 1 || !Number.isInteger(value)) {
-          this.addError(`property_${propertyIndex}_value`, 'Debe ser un número entero mayor a 0');
-          isValid = false;
-        }
-      });
+      peopleProperties.forEach(
+        (property: IPropertyValidation, index: number) => {
+          const value = parseFloat(property.baseValue.toString());
+          const propertyIndex = properties.indexOf(property);
+
+          if (isNaN(value) || value < 1 || !Number.isInteger(value)) {
+            this.addError(
+              `property_${propertyIndex}_value`,
+              "Debe ser un número entero mayor a 0",
+            );
+            isValid = false;
+          }
+        },
+      );
 
       // Validate properties with percentage method
-      percentageProperties.forEach((property: IPropertyValidation, index: number) => {
-        const value = parseFloat(property.baseValue.toString());
-        const propertyIndex = properties.indexOf(property);
-        
-        if (isNaN(value) || value < 1 || value > 100 || !Number.isInteger(value)) {
-          this.addError(`property_${propertyIndex}_value`, 'Debe ser un número entero entre 1 y 100');
-          isValid = false;
-        } else {
-          percentageTotal += value;
-        }
-      });
+      percentageProperties.forEach(
+        (property: IPropertyValidation, index: number) => {
+          const value = parseFloat(property.baseValue.toString());
+          const propertyIndex = properties.indexOf(property);
+
+          if (
+            isNaN(value) ||
+            value < 1 ||
+            value > 100 ||
+            !Number.isInteger(value)
+          ) {
+            this.addError(
+              `property_${propertyIndex}_value`,
+              "Debe ser un número entero entre 1 y 100",
+            );
+            isValid = false;
+          } else {
+            percentageTotal += value;
+          }
+        },
+      );
 
       // Validate percentage sum rules
       if (percentageProperties.length > 0) {
@@ -119,7 +180,10 @@ export class PropertiesValidation extends ValidationBase {
             isValid = false;
             percentageProperties.forEach((property: IPropertyValidation) => {
               const propertyIndex = properties.indexOf(property);
-              this.addError(`property_${propertyIndex}_value`, 'El total debe sumar exactamente 100% si no hay otros métodos');
+              this.addError(
+                `property_${propertyIndex}_value`,
+                "El total debe sumar exactamente 100% si no hay otros métodos",
+              );
             });
           }
         } else {
@@ -128,7 +192,10 @@ export class PropertiesValidation extends ValidationBase {
             isValid = false;
             percentageProperties.forEach((property: IPropertyValidation) => {
               const propertyIndex = properties.indexOf(property);
-              this.addError(`property_${propertyIndex}_value`, 'El total de porcentajes debe ser mayor a 0% y menor a 100% si hay otros métodos');
+              this.addError(
+                `property_${propertyIndex}_value`,
+                "El total de porcentajes debe ser mayor a 0% y menor a 100% si hay otros métodos",
+              );
             });
           }
         }
@@ -138,5 +205,4 @@ export class PropertiesValidation extends ValidationBase {
     this.setValidState(isValid);
     return this.getValidationResult();
   }
-
 }

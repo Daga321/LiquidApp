@@ -1,21 +1,18 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
+import { defineConfig } from "vite";
+import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
+  base: process.env.GITHUB_ACTIONS ? "/LiquidApp/" : "/",
   esbuild: {
-
-    jsx: 'automatic'
+    jsx: "automatic",
   },
   resolve: {
     alias: {
-      '@': '/src'
-    }
+      "@": "/src",
+    },
   },
   test: {
-    include: [
-      'Test/*/*.ts',
-      'Test/*/*.tsx'
-    ]
-  }
-})
+    include: ["Test/*/*.ts", "Test/*/*.tsx"],
+  },
+});

@@ -7,14 +7,14 @@ export type StepSetter = ((value: number) => void) | null;
 
 // Interface for current step reference
 export interface CurrentStepRef {
-    value: number;
-    setter: StepSetter;
+  value: number;
+  setter: StepSetter;
 }
 
 // Props for Stepper component
 export interface StepperProps {
-    step: number;
-    views: string[];
+  step: number;
+  views: string[];
 }
 
 // Type for views configuration

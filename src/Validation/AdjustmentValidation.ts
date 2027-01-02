@@ -1,7 +1,7 @@
-import { ValidationBase } from './ValidationBase';
-import { IValidationResult } from '../../Types/Validation/ValidationBase';
-import { IAdjustment } from '../../Types/Models/Adjustment';
-import { IAdjustmentFormValidation } from '../../Types/Validation/AdjustmentValidation';
+import { ValidationBase } from "./ValidationBase";
+import { IValidationResult } from "../../Types/Validation/ValidationBase";
+import { IAdjustment } from "../../Types/Models/Adjustment";
+import { IAdjustmentFormValidation } from "../../Types/Validation/AdjustmentValidation";
 
 /**
  * Specific validation for adjustments form
@@ -18,43 +18,78 @@ export class AdjustmentValidation extends ValidationBase {
    * @param {number} propertiesCount - Total number of properties available
    * @returns {IValidationResult} Validation result
    */
-  validate(data: IAdjustmentFormValidation, existingAdjustments: IAdjustment[] = [], propertiesCount: number = 0): IValidationResult {
+  validate(
+    data: IAdjustmentFormValidation,
+    existingAdjustments: IAdjustment[] = [],
+    propertiesCount: number = 0,
+  ): IValidationResult {
     this.clearErrors();
     let isValid = true;
 
     // Validate property selection first (similar to service selection in GeneralDataForm)
     if (!data.applyToAll && data.selectedPropertyId === "") {
-        this.addError('selectedPropertyId', 'Por favor seleccione una propiedad');
-        isValid = false;
+      this.addError("selectedPropertyId", "Por favor seleccione una propiedad");
+      isValid = false;
     }
 
     // Validate adjustment name/concept
-    if (!this.validateRequired(data.adjustmentName, 'adjustmentName', 'El concepto del ajuste es requerido')) {
+    if (
+      !this.validateRequired(
+        data.adjustmentName,
+        "adjustmentName",
+        "El concepto del ajuste es requerido",
+      )
+    ) {
       isValid = false;
     } else {
       // Check for duplicates
-      if (existingAdjustments.some(adj => adj.note.toLowerCase() === data.adjustmentName.toLowerCase())) {
-        this.addError('adjustmentName', 'Ya existe un ajuste con este concepto');
+      if (
+        existingAdjustments.some(
+          (adj) => adj.note.toLowerCase() === data.adjustmentName.toLowerCase(),
+        )
+      ) {
+        this.addError(
+          "adjustmentName",
+          "Ya existe un ajuste con este concepto",
+        );
         isValid = false;
       }
     }
 
     // Validate adjustment value
-    if (!this.validateRequired(data.adjustmentAmount, 'adjustmentAmount', 'El valor del ajuste es requerido')) {
+    if (
+      !this.validateRequired(
+        data.adjustmentAmount,
+        "adjustmentAmount",
+        "El valor del ajuste es requerido",
+      )
+    ) {
       isValid = false;
     } else {
-      if (!this.validateMinNumber(data.adjustmentAmount, 'adjustmentAmount', 0.01, 'El valor debe ser mayor a 0')) {
+      if (
+        !this.validateMinNumber(
+          data.adjustmentAmount,
+          "adjustmentAmount",
+          0.01,
+          "El valor debe ser mayor a 0",
+        )
+      ) {
         isValid = false;
       }
     }
 
     // Validate adjustment type
-    if (!this.validateRequired(data.adjustmentType, 'adjustmentType', 'Debe seleccionar si es un cargo adicional o un descuento')) {
+    if (
+      !this.validateRequired(
+        data.adjustmentType,
+        "adjustmentType",
+        "Debe seleccionar si es un cargo adicional o un descuento",
+      )
+    ) {
       isValid = false;
     }
 
     this.setValidState(isValid);
     return this.getValidationResult();
   }
-
 }

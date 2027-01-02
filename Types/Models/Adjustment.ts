@@ -1,4 +1,4 @@
-import { IAdjustmentType } from './Enums/AdjustmentTypeEnum';
+import { IAdjustmentType } from "./Enums/AdjustmentTypeEnum";
 
 /**
  * Interface representing a monetary adjustment (discount or extra charge)

@@ -1,10 +1,10 @@
-import { describe, it, expect, beforeEach } from 'vitest';
-import { AdjustmentValidation } from '../../src/Validation/AdjustmentValidation';
-import { IAdjustmentFormValidation } from '../../Types/Validation/AdjustmentValidation';
-import { IAdjustment } from '../../Types/Models/Adjustment';
-import { IAdjustmentType } from '../../Types/Models/Enums/AdjustmentTypeEnum';
+import { describe, it, expect, beforeEach } from "vitest";
+import { AdjustmentValidation } from "../../src/Validation/AdjustmentValidation";
+import { IAdjustmentFormValidation } from "../../Types/Validation/AdjustmentValidation";
+import { IAdjustment } from "../../Types/Models/Adjustment";
+import { IAdjustmentType } from "../../Types/Models/Enums/AdjustmentTypeEnum";
 
-describe('Function validate', () => {
+describe("Function validate", () => {
   let validation: AdjustmentValidation;
   let validFormData: IAdjustmentFormValidation;
   let existingAdjustments: IAdjustment[];
@@ -12,26 +12,26 @@ describe('Function validate', () => {
 
   beforeEach(() => {
     validation = new AdjustmentValidation();
-    adjustmentType = { Key: 'DISCOUNT', Value: 'Descuento' };
+    adjustmentType = { Key: "DISCOUNT", Value: "Descuento" };
 
     validFormData = {
-      adjustmentName: 'Test Adjustment',
+      adjustmentName: "Test Adjustment",
       adjustmentAmount: 100,
-      adjustmentType: 'DISCOUNT',
-      selectedPropertyId: 'property-1',
-      applyToAll: false
+      adjustmentType: "DISCOUNT",
+      selectedPropertyId: "property-1",
+      applyToAll: false,
     };
 
     existingAdjustments = [
       {
-        note: 'Existing Adjustment',
+        note: "Existing Adjustment",
         value: 50,
-        type: adjustmentType
-      }
+        type: adjustmentType,
+      },
     ];
   });
 
-  it('should return valid result for complete valid form data', () => {
+  it("should return valid result for complete valid form data", () => {
     const result = validation.validate(validFormData, existingAdjustments, 5);
 
     expect(result.isValid).toBe(true);
@@ -39,11 +39,11 @@ describe('Function validate', () => {
     expect(Object.keys(result.errors)).toHaveLength(0);
   });
 
-  it('should return valid result when applyToAll is true without selectedPropertyId', () => {
+  it("should return valid result when applyToAll is true without selectedPropertyId", () => {
     const formData = {
       ...validFormData,
       applyToAll: true,
-      selectedPropertyId: ''
+      selectedPropertyId: "",
     };
 
     const result = validation.validate(formData, existingAdjustments, 5);
@@ -52,89 +52,89 @@ describe('Function validate', () => {
     expect(result.hasErrors).toBe(false);
   });
 
-  it('should add error when selectedPropertyId is empty and applyToAll is false', () => {
+  it("should add error when selectedPropertyId is empty and applyToAll is false", () => {
     const formData = {
       ...validFormData,
-      selectedPropertyId: '',
-      applyToAll: false
+      selectedPropertyId: "",
+      applyToAll: false,
     };
 
     const result = validation.validate(formData, existingAdjustments, 5);
 
     expect(result.isValid).toBe(false);
     expect(result.hasErrors).toBe(true);
-    expect(typeof result.errors.selectedPropertyId).toBe('string');
+    expect(typeof result.errors.selectedPropertyId).toBe("string");
   });
 
-  it('should add error when adjustmentName is empty', () => {
+  it("should add error when adjustmentName is empty", () => {
     const formData = {
       ...validFormData,
-      adjustmentName: ''
+      adjustmentName: "",
     };
 
     const result = validation.validate(formData, existingAdjustments, 5);
 
     expect(result.isValid).toBe(false);
     expect(result.hasErrors).toBe(true);
-    expect(typeof result.errors.adjustmentName).toBe('string');
+    expect(typeof result.errors.adjustmentName).toBe("string");
   });
 
-  it('should add error when adjustmentName is null', () => {
+  it("should add error when adjustmentName is null", () => {
     const formData = {
       ...validFormData,
-      adjustmentName: null as any
+      adjustmentName: null as any,
     };
 
     const result = validation.validate(formData, existingAdjustments, 5);
 
     expect(result.isValid).toBe(false);
     expect(result.hasErrors).toBe(true);
-    expect(typeof result.errors.adjustmentName).toBe('string');
+    expect(typeof result.errors.adjustmentName).toBe("string");
   });
 
-  it('should add error when adjustmentName is whitespace only', () => {
+  it("should add error when adjustmentName is whitespace only", () => {
     const formData = {
       ...validFormData,
-      adjustmentName: '   '
+      adjustmentName: "   ",
     };
 
     const result = validation.validate(formData, existingAdjustments, 5);
 
     expect(result.isValid).toBe(false);
     expect(result.hasErrors).toBe(true);
-    expect(typeof result.errors.adjustmentName).toBe('string');
+    expect(typeof result.errors.adjustmentName).toBe("string");
   });
 
-  it('should add error when adjustmentName already exists (case insensitive)', () => {
+  it("should add error when adjustmentName already exists (case insensitive)", () => {
     const formData = {
       ...validFormData,
-      adjustmentName: 'EXISTING ADJUSTMENT' // uppercase version of existing
+      adjustmentName: "EXISTING ADJUSTMENT", // uppercase version of existing
     };
 
     const result = validation.validate(formData, existingAdjustments, 5);
 
     expect(result.isValid).toBe(false);
     expect(result.hasErrors).toBe(true);
-    expect(typeof result.errors.adjustmentName).toBe('string');
+    expect(typeof result.errors.adjustmentName).toBe("string");
   });
 
-  it('should add error when adjustmentName already exists (exact match)', () => {
+  it("should add error when adjustmentName already exists (exact match)", () => {
     const formData = {
       ...validFormData,
-      adjustmentName: 'Existing Adjustment'
+      adjustmentName: "Existing Adjustment",
     };
 
     const result = validation.validate(formData, existingAdjustments, 5);
 
     expect(result.isValid).toBe(false);
     expect(result.hasErrors).toBe(true);
-    expect(typeof result.errors.adjustmentName).toBe('string');
+    expect(typeof result.errors.adjustmentName).toBe("string");
   });
 
-  it('should not add error when adjustmentName is unique', () => {
+  it("should not add error when adjustmentName is unique", () => {
     const formData = {
       ...validFormData,
-      adjustmentName: 'Unique Adjustment Name'
+      adjustmentName: "Unique Adjustment Name",
     };
 
     const result = validation.validate(formData, existingAdjustments, 5);
@@ -143,159 +143,159 @@ describe('Function validate', () => {
     expect(result.errors.adjustmentName).toBeUndefined();
   });
 
-  it('should add error when adjustmentAmount is zero', () => {
+  it("should add error when adjustmentAmount is zero", () => {
     const formData = {
       ...validFormData,
-      adjustmentAmount: 0
-    };
-
-    const result = validation.validate(formData, existingAdjustments, 5);
-
-    expect(result.isValid).toBe(false);
-    expect(result.hasErrors).toBe(true);
-    expect(typeof result.errors.adjustmentAmount).toBe('string');
-  });
-
-  it('should add error when adjustmentAmount is negative', () => {
-    const formData = {
-      ...validFormData,
-      adjustmentAmount: -10
-    };
-
-    const result = validation.validate(formData, existingAdjustments, 5);
-
-    expect(result.isValid).toBe(false);
-    expect(result.hasErrors).toBe(true);
-    expect(typeof result.errors.adjustmentAmount).toBe('string');
-  });
-
-  it('should add error when adjustmentAmount is null', () => {
-    const formData = {
-      ...validFormData,
-      adjustmentAmount: null as any
-    };
-
-    const result = validation.validate(formData, existingAdjustments, 5);
-
-    expect(result.isValid).toBe(false);
-    expect(result.hasErrors).toBe(true);
-    expect(typeof result.errors.adjustmentAmount).toBe('string');
-  });
-
-  it('should add error when adjustmentAmount is NaN', () => {
-    const formData = {
-      ...validFormData,
-      adjustmentAmount: NaN
-    };
-
-    const result = validation.validate(formData, existingAdjustments, 5);
-
-    expect(result.isValid).toBe(false);
-    expect(result.hasErrors).toBe(true);
-    expect(typeof result.errors.adjustmentAmount).toBe('string');
-  });
-
-  it('should accept valid adjustmentAmount with minimum value', () => {
-    const formData = {
-      ...validFormData,
-      adjustmentAmount: 0.01
-    };
-
-    const result = validation.validate(formData, existingAdjustments, 5);
-
-    expect(result.isValid).toBe(true);
-    expect(result.errors.adjustmentAmount).toBeUndefined();
-  });
-
-  it('should accept valid adjustmentAmount with decimal value', () => {
-    const formData = {
-      ...validFormData,
-      adjustmentAmount: 99.99
-    };
-
-    const result = validation.validate(formData, existingAdjustments, 5);
-
-    expect(result.isValid).toBe(true);
-    expect(result.errors.adjustmentAmount).toBeUndefined();
-  });
-
-  it('should add error when adjustmentType is empty', () => {
-    const formData = {
-      ...validFormData,
-      adjustmentType: ''
-    };
-
-    const result = validation.validate(formData, existingAdjustments, 5);
-
-    expect(result.isValid).toBe(false);
-    expect(result.hasErrors).toBe(true);
-    expect(typeof result.errors.adjustmentType).toBe('string');
-  });
-
-  it('should add error when adjustmentType is null', () => {
-    const formData = {
-      ...validFormData,
-      adjustmentType: null as any
-    };
-
-    const result = validation.validate(formData, existingAdjustments, 5);
-
-    expect(result.isValid).toBe(false);
-    expect(result.hasErrors).toBe(true);
-    expect(typeof result.errors.adjustmentType).toBe('string');
-  });
-
-  it('should add error when adjustmentType is whitespace only', () => {
-    const formData = {
-      ...validFormData,
-      adjustmentType: '   '
-    };
-
-    const result = validation.validate(formData, existingAdjustments, 5);
-
-    expect(result.isValid).toBe(false);
-    expect(result.hasErrors).toBe(true);
-    expect(typeof result.errors.adjustmentType).toBe('string');
-  });
-
-  it('should handle multiple validation errors simultaneously', () => {
-    const formData = {
-      adjustmentName: '',
       adjustmentAmount: 0,
-      adjustmentType: '',
-      selectedPropertyId: '',
-      applyToAll: false
     };
 
     const result = validation.validate(formData, existingAdjustments, 5);
 
     expect(result.isValid).toBe(false);
     expect(result.hasErrors).toBe(true);
-    expect(typeof result.errors.selectedPropertyId).toBe('string');
-    expect(typeof result.errors.adjustmentName).toBe('string');
-    expect(typeof result.errors.adjustmentAmount).toBe('string');
-    expect(typeof result.errors.adjustmentType).toBe('string');
+    expect(typeof result.errors.adjustmentAmount).toBe("string");
   });
 
-  it('should work with empty existingAdjustments array', () => {
+  it("should add error when adjustmentAmount is negative", () => {
+    const formData = {
+      ...validFormData,
+      adjustmentAmount: -10,
+    };
+
+    const result = validation.validate(formData, existingAdjustments, 5);
+
+    expect(result.isValid).toBe(false);
+    expect(result.hasErrors).toBe(true);
+    expect(typeof result.errors.adjustmentAmount).toBe("string");
+  });
+
+  it("should add error when adjustmentAmount is null", () => {
+    const formData = {
+      ...validFormData,
+      adjustmentAmount: null as any,
+    };
+
+    const result = validation.validate(formData, existingAdjustments, 5);
+
+    expect(result.isValid).toBe(false);
+    expect(result.hasErrors).toBe(true);
+    expect(typeof result.errors.adjustmentAmount).toBe("string");
+  });
+
+  it("should add error when adjustmentAmount is NaN", () => {
+    const formData = {
+      ...validFormData,
+      adjustmentAmount: NaN,
+    };
+
+    const result = validation.validate(formData, existingAdjustments, 5);
+
+    expect(result.isValid).toBe(false);
+    expect(result.hasErrors).toBe(true);
+    expect(typeof result.errors.adjustmentAmount).toBe("string");
+  });
+
+  it("should accept valid adjustmentAmount with minimum value", () => {
+    const formData = {
+      ...validFormData,
+      adjustmentAmount: 0.01,
+    };
+
+    const result = validation.validate(formData, existingAdjustments, 5);
+
+    expect(result.isValid).toBe(true);
+    expect(result.errors.adjustmentAmount).toBeUndefined();
+  });
+
+  it("should accept valid adjustmentAmount with decimal value", () => {
+    const formData = {
+      ...validFormData,
+      adjustmentAmount: 99.99,
+    };
+
+    const result = validation.validate(formData, existingAdjustments, 5);
+
+    expect(result.isValid).toBe(true);
+    expect(result.errors.adjustmentAmount).toBeUndefined();
+  });
+
+  it("should add error when adjustmentType is empty", () => {
+    const formData = {
+      ...validFormData,
+      adjustmentType: "",
+    };
+
+    const result = validation.validate(formData, existingAdjustments, 5);
+
+    expect(result.isValid).toBe(false);
+    expect(result.hasErrors).toBe(true);
+    expect(typeof result.errors.adjustmentType).toBe("string");
+  });
+
+  it("should add error when adjustmentType is null", () => {
+    const formData = {
+      ...validFormData,
+      adjustmentType: null as any,
+    };
+
+    const result = validation.validate(formData, existingAdjustments, 5);
+
+    expect(result.isValid).toBe(false);
+    expect(result.hasErrors).toBe(true);
+    expect(typeof result.errors.adjustmentType).toBe("string");
+  });
+
+  it("should add error when adjustmentType is whitespace only", () => {
+    const formData = {
+      ...validFormData,
+      adjustmentType: "   ",
+    };
+
+    const result = validation.validate(formData, existingAdjustments, 5);
+
+    expect(result.isValid).toBe(false);
+    expect(result.hasErrors).toBe(true);
+    expect(typeof result.errors.adjustmentType).toBe("string");
+  });
+
+  it("should handle multiple validation errors simultaneously", () => {
+    const formData = {
+      adjustmentName: "",
+      adjustmentAmount: 0,
+      adjustmentType: "",
+      selectedPropertyId: "",
+      applyToAll: false,
+    };
+
+    const result = validation.validate(formData, existingAdjustments, 5);
+
+    expect(result.isValid).toBe(false);
+    expect(result.hasErrors).toBe(true);
+    expect(typeof result.errors.selectedPropertyId).toBe("string");
+    expect(typeof result.errors.adjustmentName).toBe("string");
+    expect(typeof result.errors.adjustmentAmount).toBe("string");
+    expect(typeof result.errors.adjustmentType).toBe("string");
+  });
+
+  it("should work with empty existingAdjustments array", () => {
     const result = validation.validate(validFormData, [], 5);
 
     expect(result.isValid).toBe(true);
     expect(result.hasErrors).toBe(false);
   });
 
-  it('should work with default parameters when not provided', () => {
+  it("should work with default parameters when not provided", () => {
     const result = validation.validate(validFormData);
 
     expect(result.isValid).toBe(true);
     expect(result.hasErrors).toBe(false);
   });
 
-  it('should clear previous errors before validation', () => {
+  it("should clear previous errors before validation", () => {
     // First validation with errors
     const invalidFormData = {
       ...validFormData,
-      adjustmentName: ''
+      adjustmentName: "",
     };
     validation.validate(invalidFormData, existingAdjustments, 5);
 

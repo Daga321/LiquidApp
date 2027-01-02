@@ -1,4 +1,4 @@
-import { IValidationResult } from '../../Types/Validation/ValidationBase';
+import { IValidationResult } from "../../Types/Validation/ValidationBase";
 
 /**
  * Base class for all validations
@@ -59,7 +59,7 @@ export class ValidationBase {
 
   /**
    * Sets the validation state
-   * @param {boolean} state 
+   * @param {boolean} state
    */
   setValidState(state: boolean): void {
     this.isValidState = state;
@@ -73,7 +73,7 @@ export class ValidationBase {
     return {
       isValid: this.isValid(),
       errors: this.getErrors(),
-      hasErrors: this.hasErrors()
+      hasErrors: this.hasErrors(),
     };
   }
 
@@ -83,7 +83,9 @@ export class ValidationBase {
    * @returns {Object} Validation result
    */
   validate(data: any): IValidationResult {
-    throw new Error('The validate() method must be implemented by the child class');
+    throw new Error(
+      "The validate() method must be implemented by the child class",
+    );
   }
 
   /**
@@ -94,16 +96,18 @@ export class ValidationBase {
    * @returns {boolean}
    */
   validateRequired(value: any, field: string, message: string): boolean {
-    const isEmpty = value === null || value === undefined || 
-                   (typeof value === 'string' && value.trim() === '') ||
-                   (typeof value === 'number' && isNaN(value));
-    
+    const isEmpty =
+      value === null ||
+      value === undefined ||
+      (typeof value === "string" && value.trim() === "") ||
+      (typeof value === "number" && isNaN(value));
+
     if (isEmpty) {
       this.addError(field, message);
       return false;
     }
-    
-    this.addError(field, '');
+
+    this.addError(field, "");
     return true;
   }
 
@@ -115,15 +119,20 @@ export class ValidationBase {
    * @param {string} message - Error message
    * @returns {boolean}
    */
-  validateMinNumber(value: string | number, field: string, min: number, message: string): boolean {
+  validateMinNumber(
+    value: string | number,
+    field: string,
+    min: number,
+    message: string,
+  ): boolean {
     const numValue = parseFloat(value.toString());
-    
+
     if (isNaN(numValue) || numValue < min) {
       this.addError(field, message);
       return false;
     }
-    
-    this.addError(field, '');
+
+    this.addError(field, "");
     return true;
   }
 
@@ -135,15 +144,20 @@ export class ValidationBase {
    * @param {string} message - Error message
    * @returns {boolean}
    */
-  validateMaxNumber(value: string | number, field: string, max: number, message: string): boolean {
+  validateMaxNumber(
+    value: string | number,
+    field: string,
+    max: number,
+    message: string,
+  ): boolean {
     const numValue = parseFloat(value.toString());
-    
+
     if (isNaN(numValue) || numValue > max) {
       this.addError(field, message);
       return false;
     }
-    
-    this.addError(field, '');
+
+    this.addError(field, "");
     return true;
   }
 
@@ -154,17 +168,21 @@ export class ValidationBase {
    * @param {string} message - Error message
    * @returns {boolean}
    */
-  validateDateNotFuture(dateValue: string, field: string, message: string): boolean {
+  validateDateNotFuture(
+    dateValue: string,
+    field: string,
+    message: string,
+  ): boolean {
     if (!dateValue) return true;
-    
-    const today = new Date().toISOString().split('T')[0];
-    
+
+    const today = new Date().toISOString().split("T")[0];
+
     if (dateValue > today) {
       this.addError(field, message);
       return false;
     }
-    
-    this.addError(field, '');
+
+    this.addError(field, "");
     return true;
   }
 
@@ -176,15 +194,20 @@ export class ValidationBase {
    * @param {string} message - Error message
    * @returns {boolean}
    */
-  validateDateAfter(dateValue: string, compareDate: string, field: string, message: string): boolean {
+  validateDateAfter(
+    dateValue: string,
+    compareDate: string,
+    field: string,
+    message: string,
+  ): boolean {
     if (!dateValue || !compareDate) return true;
-    
+
     if (dateValue <= compareDate) {
       this.addError(field, message);
       return false;
     }
-    
-    this.addError(field, '');
+
+    this.addError(field, "");
     return true;
   }
 
@@ -196,15 +219,20 @@ export class ValidationBase {
    * @param {string} message - Error message
    * @returns {boolean}
    */
-  validateDateBefore(dateValue: string, compareDate: string, field: string, message: string): boolean {
+  validateDateBefore(
+    dateValue: string,
+    compareDate: string,
+    field: string,
+    message: string,
+  ): boolean {
     if (!dateValue || !compareDate) return true;
-    
+
     if (dateValue >= compareDate) {
       this.addError(field, message);
       return false;
     }
-    
-    this.addError(field, '');
+
+    this.addError(field, "");
     return true;
   }
 }
