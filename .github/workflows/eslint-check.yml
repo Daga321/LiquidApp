@@ -1,0 +1,37 @@
+name: ESLint Validation
+
+# Checks TypeScript and TSX files in src/, Test/, and Types/ against the
+# repository ESLint configuration. Errors fail the workflow; warnings do not.
+# Draft pull requests are skipped to avoid unnecessary CI usage.
+# Configure this check as required in branch protection to block merges.
+
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  eslint:
+    name: Lint TypeScript
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run ESLint
+        run: pnpm lint

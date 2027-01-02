@@ -1,0 +1,45 @@
+name: Prettier Check
+
+# Checks formatting without modifying files. If this fails locally, run:
+#   pnpm exec prettier --write src Test Types .github/workflows package.json vite.config.js eslint.config.js .prettierrc.json
+# Draft pull requests are skipped to avoid unnecessary CI usage.
+# Configure this check as required in branch protection to block merges.
+
+on:
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prettier:
+    name: Check Formatting
+    runs-on: ubuntu-latest
+    if: github.event.pull_request.draft == false || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.31.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run Prettier check
+        run: |
+          if ! pnpm exec prettier --check src Test Types .github/workflows package.json vite.config.js eslint.config.js .prettierrc.json; then
+            echo ""
+            echo "Prettier check failed. Run this command locally to fix formatting:"
+            echo ""
+            echo "  pnpm exec prettier --write src Test Types .github/workflows package.json vite.config.js eslint.config.js .prettierrc.json"
+            echo ""
+            exit 1
+          fi
